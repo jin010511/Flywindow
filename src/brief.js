@@ -12,6 +12,10 @@
   function hm(ms, tz) {
     return new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms));
   }
+  const dur = (min) => {
+    const h = Math.floor(min / 60), m = Math.round(min % 60);
+    return h ? `${h}h ${m.toString().padStart(2, '0')}m` : `${m} minutes`;
+  };
   function wd(ms, tz) {
     return new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(ms));
   }
@@ -21,7 +25,7 @@
     const out = [];
     const best = scan.best;
     if (best && best.verdict === 'FLY') {
-      out.push(`At ${place.name} the next window that clears every rule is ${wd(best.startMs, tz)} ${hm(best.startMs, tz)}–${hm(best.endMs, tz)} (${Math.round(best.minutes / 15) * 15} minutes).`);
+      out.push(`At ${place.name} the next window that clears every rule is ${wd(best.startMs, tz)} ${hm(best.startMs, tz)}–${hm(best.endMs, tz)} (${dur(Math.round(best.minutes / 15) * 15)}).`);
       if (best.minMargin != null) out.push(`The tightest gust margin inside it is ${Math.round(best.minMargin * 100)}% of the airframe limit.`);
     } else {
       out.push(`At ${place.name} nothing in the next 48 hours clears every rule.`);
@@ -57,7 +61,7 @@
       max_tokens: 220,
       messages: [
         { role: 'system', content: 'You are the plain-language writer for a drone pre-flight desk. Restate ONLY the facts given. Never add a number that is not in them. Never change the verdict. Reply with at most three sentences and no preamble.' },
-        { role: 'user', content: facts(ctx, scan, place, tz) + (scan.best && scan.best.verdict === 'FLY' ? ' Verdict: FLY inside the stated window.' : ' Verdict: NOT cleared in the next 48 hours.') }
+        { role: 'user', content: facts(ctx, scan, place, tz) + ' Rewrite these facts as three short sentences a pilot would read once and act on.' }
       ]
     };
     const ctrl = new AbortController();

@@ -64,6 +64,8 @@
     if (!seg) return;
     const i = Number(seg.dataset.i);
     state.selected = i; state.tab = 'sel';
+    const st = state.scan && state.scan.steps[i];
+    if (st) { $('tabSel').textContent = `${st.day} ${st.label}`; $('tabSel').hidden = false; }
     renderTabs(); renderFindings(); renderBand();
   });
 
@@ -259,6 +261,7 @@
   }
 
   function renderTabs() {
+    if (state.tab !== 'sel') $('tabSel').hidden = true;
     [...$('tabs').children].forEach((b) => b.classList.toggle('is-on', b.dataset.t === state.tab));
   }
 
