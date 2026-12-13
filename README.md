@@ -94,6 +94,7 @@ data/corpus.js                 120 labelled briefs
 data/sample-forecast.json      a real capture, used only when the network is gone
 tools/shots.py                 the screenshots above, from real runs
 tools/record_demo.py           the demo video (Playwright + edge-tts + ffmpeg)
+tools/thumbnail.py             the 3:2 project thumbnail, rendered from HTML
 tests/test_flywindow.py        31 checks
 ```
 
