@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FlyWindow — the next hour your drone can legally and safely fly</title>
+<meta name="description" content="FlyWindow reads the real forecast, the real sun and the actual Part 107 limits, then tells a drone pilot which hours in the next 48 are flyable — and what it could not verify." />
+<link rel="icon" href="favicon.svg" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="30" height="30"><rect x="1" y="1" width="30" height="30" rx="7" fill="#141a1f"/><path d="M8 21.5 16 9l8 12.5" stroke="#fbfaf7" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="23.5" r="2.1" fill="#f0a63a"/></svg>
+    </span>
+    <div>
+      <h1>FlyWindow</h1>
+      <p class="tag">Which of the next 48 hours your drone can actually fly</p>
+    </div>
+  </div>
+  <div class="top-right">
+    <div class="source" id="sourceChip" title="Where the numbers come from">
+      <span class="dot" id="sourceDot"></span><span id="sourceText">forecast not loaded</span>
+    </div>
+    <button class="ghost" id="btnMethod">How it decides</button>
+  </div>
+</header>
+
+<main class="shell">
+  <!-- ---------------------------------------------------------- mission panel -->
+  <section class="panel mission" aria-label="Mission">
+    <h2>Mission</h2>
+
+    <label class="field">
+      <span>Where</span>
+      <div class="row">
+        <input id="place" type="text" value="Gumi, Gyeongsangbuk-do" autocomplete="off" spellcheck="false" />
+        <button id="btnPlace" class="small">Find</button>
+      </div>
+      <small id="placeHint">Gumi, Gyeongsangbuk-do · 36.12N 128.34E</small>
+    </label>
+
+    <label class="field">
+      <span>Aircraft</span>
+      <select id="aircraft">
+        <option value="mini">Sub-250 g (Mini class)</option>
+        <option value="midsize" selected>250 g – 2 kg (Air / Mavic class)</option>
+        <option value="heavy">2 – 25 kg (Matrice / Inspire class)</option>
+        <option value="custom">Other — I set the limits</option>
+      </select>
+    </label>
+
+    <div class="field two">
+      <label>
+        <span>Max wind in manual</span>
+        <div class="unit"><input id="windLimit" type="number" value="10.7" step="0.1" min="1" max="30" /><b>m/s</b></div>
+      </label>
+      <label>
+        <span>Planned altitude</span>
+        <div class="unit"><input id="altitude" type="number" value="90" step="5" min="5" max="400" /><b>m AGL</b></div>
+      </label>
+    </div>
+
+    <div class="field">
+      <span>What the flight is for</span>
+      <div class="chips" id="purposeChips">
+        <button class="chip" data-p="survey">Survey / mapping</button>
+        <button class="chip" data-p="inspection">Inspection</button>
+        <button class="chip" data-p="delivery">Delivery</button>
+        <button class="chip" data-p="public_safety">Public safety</button>
+        <button class="chip is-on" data-p="recreation">Recreation</button>
+      </div>
+    </div>
+
+    <label class="field">
+      <span>The brief, in your own words <em>(optional)</em></span>
+      <textarea id="brief" rows="3" placeholder="예: 하천 제방 균열 확인, 왕복 3km, 사람 많은 둔치 위는 피해서 오전에"></textarea>
+      <div class="row between">
+        <small id="mlHint">On-device model is off.</small>
+        <button id="btnInterpret" class="small">Read this brief</button>
+      </div>
+    </label>
+
+    <label class="field">
+      <span>Rules I am flying under</span>
+      <select id="ruleset">
+        <option value="faa107" selected>FAA Part 107 (United States)</option>
+        <option value="kr">초경량비행장치 — Korea (summary)</option>
+      </select>
+    </label>
+
+    <fieldset class="decl">
+      <legend>What only you can tell me</legend>
+      <label class="check"><input type="checkbox" id="vlos" checked /><span>I keep the aircraft in sight (VLOS)</span></label>
+      <label class="check"><input type="checkbox" id="lights" checked /><span>Anti-collision lights are fitted</span></label>
+      <label class="check"><input type="checkbox" id="tfr" /><span>I checked NOTAMs / TFRs for this area</span></label>
+      <label class="sel"><span>Controlled airspace here</span>
+        <select id="airspace">
+          <option value="unknown" selected>Not verified</option>
+          <option value="yes">Authorized (LAANC / waiver)</option>
+          <option value="no">Class G — no authorization needed</option>
+        </select>
+      </label>
+      <label class="sel"><span>People under the route</span>
+        <select id="people">
+          <option value="unknown" selected>Not verified</option>
+          <option value="no">Nobody</option>
+          <option value="cat">Category 1–3 aircraft / waiver</option>
+          <option value="yes">People, no category</option>
+        </select>
+      </label>
+    </fieldset>
+
+    <button class="run" id="btnRun">Find my windows</button>
+    <p class="fine" id="runNote">Reads the live forecast for the next 48 hours.</p>
+  </section>
+
+  <!-- ---------------------------------------------------------- result panel -->
+  <section class="panel result" aria-label="Result">
+    <div class="verdict" id="verdict" data-v="idle">
+      <div class="v-left">
+        <span class="v-label">Best window</span>
+        <strong id="vWord">—</strong>
+        <span class="v-when" id="vWhen">Run a mission to see where you can fly.</span>
+      </div>
+      <div class="v-right">
+        <span class="v-margin-label">Gust margin there</span>
+        <strong id="vMargin">—</strong>
+        <span class="v-sub" id="vSub"></span>
+      </div>
+    </div>
+
+    <div class="band-card">
+      <div class="band-head">
+        <h2>Next 48 hours</h2>
+        <div class="legend">
+          <span><i class="sw fly"></i>Fly</span><span><i class="sw watch"></i>Watch</span><span><i class="sw ground"></i>Ground</span>
+        </div>
+      </div>
+      <div class="band" id="band" aria-label="48 hour timeline"></div>
+      <div class="band-axis" id="bandAxis"></div>
+      <div class="band-note" id="bandNote">Every segment is 15 minutes, evaluated on its own numbers.</div>
+    </div>
+
+    <div class="findings-card">
+      <div class="findings-head">
+        <h2>Why <span id="whyWhen" class="muted"></span></h2>
+        <div class="tabs" id="tabs">
+          <button class="tab is-on" data-t="best">Best window</button>
+          <button class="tab" data-t="now">Right now</button>
+          <button class="tab" data-t="worst">Worst hour</button>
+        </div>
+      </div>
+      <ul class="findings" id="findings"></ul>
+    </div>
+
+    <div class="brief-card">
+      <div class="brief-head">
+        <h2>Pilot brief</h2>
+        <div class="row">
+          <span class="badge" id="briefBy">deterministic writer</span>
+          <button class="small" id="btnLLM">Rewrite with a free model</button>
+        </div>
+      </div>
+      <p id="briefOut">A plain-language brief appears here once a mission runs. The verdict is written by rules, never by the model.</p>
+      <div class="ml-row">
+        <button class="small" id="btnML">Load the on-device model</button>
+        <span id="mlOut" class="muted">Trains in your browser from 120 labelled briefs — no key, nothing leaves the page.</span>
+      </div>
+      <div class="ml-result" id="mlResult" hidden></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Forecast: Open-Meteo · Sun: NOAA solar position · Rules: 14 CFR Part 107 (with clause text) · <span id="stamp"></span></p>
+  <p class="fine">FlyWindow is a pre-flight second pair of eyes, not an authorization. It never turns an unknown into a pass: anything it could not read stays a <b>READ</b> until you clear it.</p>
+</footer>
+
+<!-- ------------------------------------------------------------- method sheet -->
+<div class="sheet" id="methodSheet" hidden>
+  <div class="sheet-body">
+    <button class="sheet-x" id="sheetX" aria-label="Close">×</button>
+    <h2>How FlyWindow decides</h2>
+    <ol class="method">
+      <li><b>Read, then judge.</b> Every 15 minutes gets its own wind, gust, temperature, precipitation, visibility and cloud cover, interpolated between forecast hours. Nothing is averaged across a day.</li>
+      <li><b>Rules carry their own text.</b> Each finding quotes the clause it comes from and the number that tripped it. Airframe limits come from your manual, not from us.</li>
+      <li><b>Sun is computed, not guessed.</b> Civil twilight for that coordinate is calculated from the NOAA solar position algorithm, so the daylight limit moves with latitude and season.</li>
+      <li><b>Unknown is not a pass.</b> Airspace, TFRs, VLOS, people underneath: if you have not verified it, the hour cannot be FLY. It becomes WATCH with a READ finding naming exactly what to check.</li>
+      <li><b>The model cannot sign.</b> A logged-in-the-page classifier proposes what the brief is about; the licensed language model writes prose. Both are barred from changing the verdict — a brief that contradicts it is thrown away and the deterministic writer takes over.</li>
+      <li><b>It works when the network does not.</b> Forecast calls are cached for ten minutes, retried twice, and fall behind a circuit breaker; the last good run stays usable and is labelled as such.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="src/solar.js"></script>
+<script src="data/corpus.js"></script>
+<script src="src/rules.js"></script>
+<script src="src/forecast.js"></script>
+<script src="src/windows.js"></script>
+<script src="src/ml.js"></script>
+<script src="src/brief.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

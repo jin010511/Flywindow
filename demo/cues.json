@@ -1,0 +1,83 @@
+{
+ "cues": [
+  {
+   "text": "A drone pilot does not need another weather app. They need a yes or a no \u2014 and the reason.",
+   "start": 0.20645689964294434,
+   "voice": null,
+   "dur": 6.0
+  },
+  {
+   "text": "FlyWindow takes three things: where you are flying, what you are flying, and how high.",
+   "start": 6.850663423538208,
+   "voice": null,
+   "dur": 5.733333333333333
+  },
+  {
+   "text": "It reads the live forecast for the next forty-eight hours, and gives every quarter hour its own numbers.",
+   "start": 16.07250428199768,
+   "voice": null,
+   "dur": 6.933333333333334
+  },
+  {
+   "text": "Right now the answer is watch, not fly. Three things have not been verified.",
+   "start": 25.33634901046753,
+   "voice": null,
+   "dur": 5.066666666666666
+  },
+  {
+   "text": "Airspace. People under the route. NOTAMs. Each finding quotes the clause and the number that tripped it.",
+   "start": 32.19496774673462,
+   "voice": null,
+   "dur": 6.933333333333334
+  },
+  {
+   "text": "So the pilot does the part only a pilot can do: check the launch grid, read the NOTAMs, look under the route.",
+   "start": 42.23885369300842,
+   "voice": null,
+   "dur": 7.266666666666667
+  },
+  {
+   "text": "Now there is a window. Midday Tuesday, three and a half hours, with a twenty-eight percent gust margin.",
+   "start": 53.62694334983826,
+   "voice": null,
+   "dur": 6.866666666666666
+  },
+  {
+   "text": "Red is a hard limit. Amber is something still unverified. Green is a window you can plan around.",
+   "start": 62.62346315383911,
+   "voice": null,
+   "dur": 6.4
+  },
+  {
+   "text": "Change one answer \u2014 people under the route, no category \u2014 and it is not a warning. It is a stop.",
+   "start": 71.45466303825378,
+   "voice": null,
+   "dur": 6.4
+  },
+  {
+   "text": "The same engine runs another country's rule set: Korea's hundred and fifty metre ceiling.",
+   "start": 81.26078486442566,
+   "voice": null,
+   "dur": 5.933333333333334
+  },
+  {
+   "text": "Type the brief in your own words. A model trained inside this page reads it in milliseconds, and proposes \u2014 it never decides.",
+   "start": 91.67793440818787,
+   "voice": null,
+   "dur": 8.333333333333334
+  },
+  {
+   "text": "A language model can write the prose. If its sentence upgrades a stop, the sentence is thrown away.",
+   "start": 105.11399102210999,
+   "voice": null,
+   "dur": 6.6
+  },
+  {
+   "text": "Unknown is never a pass. Anything the desk could not read stays a check you have to clear.",
+   "start": 120.89996480941772,
+   "voice": null,
+   "dur": 6.0
+  }
+ ],
+ "duration": 136.2837634086609
+}
