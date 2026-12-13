@@ -189,3 +189,37 @@ input,select,textarea{font-family:inherit; font-size:14px; color:var(--ink)}
   .top{padding:16px 18px 10px; flex-wrap:wrap}
   .shell{padding:6px 18px 30px}
 }
+
+/* ------------------------------------------------------------- small screens
+   Judges open demos on phones. Everything below keeps the desk readable at 360px
+   without changing a single decision: same rules, same numbers, one column. */
+@media (max-width:680px){
+  body{font-size:14px}
+  .top{padding:14px 14px 8px; gap:12px}
+  .brand h1{font-size:18px}
+  .tag{font-size:11.5px}
+  .top-right{width:100%; justify-content:space-between}
+  .source{font-size:11px; padding:5px 10px}
+  .ghost{font-size:12px; padding:6px 10px}
+  .shell{padding:6px 14px 28px; gap:14px}
+  .mission{padding:14px; max-height:none; overflow:visible}
+  .result{order:-1}
+  .run{position:static}
+  .field.two{grid-template-columns:1fr; gap:10px}
+  .decl .sel{flex-direction:column; align-items:stretch; gap:6px}
+  .decl .sel select{width:100%; max-width:none}
+  .verdict{flex-direction:column; align-items:flex-start; gap:10px; padding:14px}
+  #vWord{font-size:27px}
+  .v-right{text-align:left}
+  .band{height:52px}
+  .band-axis{font-size:9.5px}
+  .band-head, .findings-head, .brief-head{flex-wrap:wrap; gap:8px}
+  .findings{max-height:none}
+  .finding{grid-template-columns:56px 1fr}
+  .tabs{overflow:auto; max-width:100%}
+  .tab{white-space:nowrap}
+  .foot{padding:0 14px 26px}
+  .sheet{padding:12px}
+  .sheet-body{padding:20px 18px; max-height:88vh}
+  .method{font-size:13px}
+}

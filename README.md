@@ -37,6 +37,8 @@ FlyWindow does that reading and returns one of three words — **FLY**, **WATCH*
 | --- | --- |
 | ![model](screens/05-on-device-model.png) | ![korea](screens/06-korean-pack.png) |
 
+On a phone the verdict comes first and the mission form follows it (`screens/07-phone.png`): judges open demos on whatever they are holding.
+
 ## How it decides
 
 1. **Read, then judge.** Interpolate the forecast to the quarter hour; compute the sun for that coordinate and instant.
