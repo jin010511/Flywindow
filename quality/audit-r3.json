@@ -96,9 +96,9 @@
     "verbVisible": true
   },
   "timing": {
-    "first_verdict_ms": 414,
-    "rescan_ms": 5.5,
-    "domContentLoaded_ms": 195
+    "first_verdict_ms": 595,
+    "rescan_ms": 5.6,
+    "domContentLoaded_ms": 342
   },
   "layout": {
     "360": {
