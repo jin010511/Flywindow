@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+<a class="skip" href="#result">Skip to the verdict</a>
 <header class="top">
   <div class="brand">
     <span class="mark" aria-hidden="true">
@@ -27,16 +28,18 @@
   </div>
 </header>
 
-<main class="shell">
+<main class="shell" id="main">
   <!-- ---------------------------------------------------------- mission panel -->
   <section class="panel mission" aria-label="Mission">
     <h2>Mission</h2>
+    <div class="mission-body">
 
     <label class="field">
       <span>Where</span>
       <div class="row">
         <input id="place" type="text" value="Gumi, Gyeongsangbuk-do" autocomplete="off" spellcheck="false" />
         <button id="btnPlace" class="small">Find</button>
+        <button id="btnLoc" class="small" aria-label="Use my location" title="Use the position this device reports">Here</button>
       </div>
       <small id="placeHint">Gumi, Gyeongsangbuk-do · 36.12N 128.34E</small>
     </label>
@@ -59,8 +62,10 @@
       <label>
         <span>Planned altitude</span>
         <div class="unit"><input id="altitude" type="number" value="90" step="5" min="5" max="400" /><b>m AGL</b></div>
+        <small id="altHint">90 m AGL · 295 ft</small>
       </label>
     </div>
+    <p class="invalid" id="numErr" role="alert" hidden></p>
 
     <div class="field">
       <span>What the flight is for</span>
@@ -75,7 +80,7 @@
 
     <label class="field">
       <span>The brief, in your own words <em>(optional)</em></span>
-      <textarea id="brief" rows="3" placeholder="예: 하천 제방 균열 확인, 왕복 3km, 사람 많은 둔치 위는 피해서 오전에"></textarea>
+      <textarea id="brief" rows="2" placeholder="예: 하천 제방 균열 확인, 왕복 3km, 사람 많은 둔치 위는 피해서 오전에"></textarea>
       <div class="row between">
         <small id="mlHint">On-device model is off.</small>
         <button id="btnInterpret" class="small">Read this brief</button>
@@ -102,7 +107,13 @@
           <option value="no">Class G — no authorization needed</option>
         </select>
       </label>
-      <label class="sel"><span>People under the route</span>
+      <label class="sel"><span title="500 ft below and 2,000 ft horizontally from any cloud">Cloud clearance (visual)</span>
+        <select id="cloudOk">
+          <option value="unknown" selected>Not verified</option>
+          <option value="yes">I can see it from the ground</option>
+        </select>
+      </label>
+      <label class="sel"><span>People underneath</span>
         <select id="people">
           <option value="unknown" selected>Not verified</option>
           <option value="no">Nobody</option>
@@ -111,13 +122,14 @@
         </select>
       </label>
     </fieldset>
+    </div>
 
     <button class="run" id="btnRun">Find my windows</button>
     <p class="fine" id="runNote">Reads the live forecast for the next 48 hours.</p>
   </section>
 
   <!-- ---------------------------------------------------------- result panel -->
-  <section class="panel result" aria-label="Result">
+  <section class="panel result" id="result" aria-label="Result">
     <div class="verdict" id="verdict" data-v="idle">
       <div class="v-left">
         <span class="v-label">Best window</span>
@@ -130,6 +142,7 @@
         <span class="v-sub" id="vSub"></span>
       </div>
     </div>
+    <p class="sr-only" id="live" aria-live="polite" aria-atomic="true"></p>
 
     <div class="band-card">
       <div class="band-head">
@@ -138,22 +151,35 @@
           <span><i class="sw fly"></i>Fly</span><span><i class="sw watch"></i>Watch</span><span><i class="sw ground"></i>Ground</span>
         </div>
       </div>
-      <div class="band" id="band" aria-label="48 hour timeline"></div>
+      <div class="band" id="band" role="group" aria-label="48-hour timeline, 15-minute segments. Arrow keys move between segments, Enter picks one."></div>
       <div class="band-axis" id="bandAxis"></div>
       <div class="band-note" id="bandNote">Every segment is 15 minutes, evaluated on its own numbers.</div>
+      <div class="windows" id="windows" hidden>
+        <h3 class="windows-title">Flyable windows in these 48 hours</h3>
+        <ul class="windows-list" id="windowsList"></ul>
+      </div>
+    </div>
+
+    <div class="checks-card" id="checksCard" tabindex="-1">
+      <div class="checks-head">
+        <h2>What is still open <span id="checksWhen" class="muted"></span></h2>
+        <span class="checks-count" id="checksCount"></span>
+      </div>
+      <p class="fine" id="checksIntro">Only you can answer these. Answer one here and the same forecast is judged again — the desk never fills them in for you.</p>
+      <ul class="checks" id="checks"></ul>
     </div>
 
     <div class="findings-card">
       <div class="findings-head">
         <h2>Why <span id="whyWhen" class="muted"></span></h2>
-        <div class="tabs" id="tabs">
-          <button class="tab is-on" data-t="best">Best window</button>
-          <button class="tab" data-t="now">Right now</button>
-          <button class="tab" data-t="worst">Worst hour</button>
-          <button class="tab" data-t="sel" id="tabSel" hidden>Selected</button>
+        <div class="tabs" id="tabs" role="tablist" aria-label="Which stretch to explain">
+          <button class="tab is-on" role="tab" aria-selected="true" data-t="best">Best window</button>
+          <button class="tab" role="tab" aria-selected="false" data-t="now">Right now</button>
+          <button class="tab" role="tab" aria-selected="false" data-t="worst">Worst hour</button>
+          <button class="tab" role="tab" aria-selected="false" data-t="sel" id="tabSel" hidden>Selected</button>
         </div>
       </div>
-      <ul class="findings" id="findings"></ul>
+      <ul class="findings" id="findings" role="tabpanel" aria-label="Findings"></ul>
     </div>
 
     <div class="brief-card">
@@ -161,10 +187,17 @@
         <h2>Pilot brief</h2>
         <div class="row">
           <span class="badge" id="briefBy">deterministic writer</span>
+          <button class="small" id="btnCopy">Copy</button>
+          <button class="small" id="btnPrint">Print</button>
+          <button class="small" id="btnShare">Share link</button>
           <button class="small" id="btnLLM">Rewrite with a free model</button>
         </div>
       </div>
+      <p class="fine" id="shareNote" hidden></p>
       <p id="briefOut">A plain-language brief appears here once a mission runs. The verdict is written by rules, never by the model.</p>
+      <h3 class="check-title">Before you go</h3>
+      <p class="purpose-note" id="purposeNote"></p>
+      <ul class="checklist" id="checklist"></ul>
       <div class="ml-row">
         <button class="small" id="btnML">Load the on-device model</button>
         <span id="mlOut" class="muted">Trains in your browser from 120 labelled briefs — no key, nothing leaves the page.</span>
@@ -175,15 +208,15 @@
 </main>
 
 <footer class="foot">
-  <p>Forecast: Open-Meteo · Sun: NOAA solar position · Rules: 14 CFR Part 107 (with clause text) · <span id="stamp"></span></p>
+  <p>Forecast: Open-Meteo · Sun: NOAA solar position · Rules: 14 CFR Part 107 (with clause text) · <span id="stamp"></span> · <span id="dataNote" class="muted"></span></p>
   <p class="fine">FlyWindow is a pre-flight second pair of eyes, not an authorization. It never turns an unknown into a pass: anything it could not read stays a <b>READ</b> until you clear it.</p>
 </footer>
 
 <!-- ------------------------------------------------------------- method sheet -->
-<div class="sheet" id="methodSheet" hidden>
+<div class="sheet" id="methodSheet" role="dialog" aria-modal="true" aria-labelledby="methodTitle" hidden>
   <div class="sheet-body">
     <button class="sheet-x" id="sheetX" aria-label="Close">×</button>
-    <h2>How FlyWindow decides</h2>
+    <h2 id="methodTitle">How FlyWindow decides</h2>
     <ol class="method">
       <li><b>Read, then judge.</b> Every 15 minutes gets its own wind, gust, temperature, precipitation, visibility and cloud cover, interpolated between forecast hours. Nothing is averaged across a day.</li>
       <li><b>Rules carry their own text.</b> Each finding quotes the clause it comes from and the number that tripped it. Airframe limits come from your manual, not from us.</li>

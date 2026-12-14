@@ -42,19 +42,40 @@
     return out;
   }
 
+  /**
+   * Precipitation. The amount and the probability are two different numbers and the
+   * finding has to say which one it used: 0.06 mm/h at a 4% chance is not "likely",
+   * it is a trace, and calling it likely is how a desk loses a pilot's trust.
+   */
   function precipitation(ctx, s) {
     const p = s.precipProb;
-    if (p == null) return [];
-    if (p >= 40 || (s.precip != null && s.precip > 0.05)) {
-      return [f('BLOCK', 'PRECIP', `Precipitation likely (${Math.round(p)}%)`,
-        'No consumer airframe here is rated for rain; water ingress takes the motor before it takes the link.',
-        'Airframe manual', `${Math.round(p)}%`)];
+    const amt = s.precip;
+    const pct = p == null ? null : Math.round(p);
+    const mm = amt == null ? null : Math.round(amt * 100) / 100;
+    if (mm != null && mm >= 0.1) {
+      return [f('BLOCK', 'PRECIP', `Forecast rain ${mm} mm in this hour`,
+        `No consumer airframe here is rated for rain; water ingress takes the motor before it takes the link. Forecast chance ${pct == null ? 'not given' : pct + '%'}.`,
+        'Forecast (Open-Meteo)', `${mm} mm/h`)];
     }
-    if (p >= 15) {
-      return [f('CAUTION', 'PRECIP_RISK', `Small chance of precipitation (${Math.round(p)}%)`,
-        'Below the 40% stop line, but a route with no shelter is a bad place to test it.', 'Airframe manual', `${Math.round(p)}%`)];
+    if (pct != null && pct >= 40) {
+      return [f('BLOCK', 'PRECIP', `Precipitation likely (${pct}%)`,
+        `Only ${mm == null ? 'no amount' : mm + ' mm'} forecast, but a 40% chance over the route is a gamble the airframe is not rated for.`,
+        'Forecast (Open-Meteo)', `${pct}%`)];
     }
-    return [f('PASS', 'PRECIP_CLEAR', 'No precipitation expected', `Probability ${Math.round(p)}%.`, 'Forecast', `${Math.round(p)}%`)];
+    if (mm != null && mm > 0.02) {
+      return [f('CAUTION', 'PRECIP_TRACE', `Trace precipitation possible (${mm} mm, ${pct == null ? '—' : pct + '%'})`,
+        'Under the 0.1 mm/h stop line, but a route with no shelter is a bad place to find out whether the forecast was right.',
+        'Forecast (Open-Meteo)', `${mm} mm/h`)];
+    }
+    if (pct == null && mm == null) return [f('READ', 'PRECIP_UNKNOWN', 'Precipitation missing from the forecast',
+      'No amount and no probability means no evidence. That is a check, not a pass.', 'Forecast (Open-Meteo)', '')];
+    if (pct != null && pct >= 15) {
+      return [f('CAUTION', 'PRECIP_RISK', `Small chance of precipitation (${pct}%)`,
+        'Below the 40% stop line, but a route with no shelter is a bad place to test it.', 'Forecast (Open-Meteo)', `${pct}%`)];
+    }
+    return [f('PASS', 'PRECIP_CLEAR', 'No precipitation expected',
+      `${mm == null ? 'No amount' : mm + ' mm'} and ${pct == null ? 'no probability' : pct + '%'} chance in this hour.`,
+      'Forecast (Open-Meteo)', `${pct == null ? '0' : pct}%`)];
   }
 
   function temperature(ctx, s) {
@@ -93,6 +114,8 @@
       },
       function cloudClearance(ctx, s) {
         if (s.cloud == null) return [];
+        if (ctx.declarations.cloud === 'yes') return [f('PASS', 'CLOUD_DECLARED', 'Cloud clearance confirmed by the pilot',
+          `You stated 500 ft below and 2,000 ft horizontally from cloud. Cover here is ${Math.round(s.cloud)}%.`, '§107.51(d)', `${Math.round(s.cloud)}%`)];
         if (s.cloud >= 50) return [f('READ', 'CLOUD_CLEARANCE', `${Math.round(s.cloud)}% cloud cover — clearance not established`,
           'The rule is 500 ft below and 2,000 ft horizontally from any cloud. A cover percentage cannot show that; a METAR ceiling or your own eyes can.',
           '§107.51(d)', `${Math.round(s.cloud)}%`)];
@@ -204,6 +227,19 @@
 
   const packs = { faa107, kr };
 
+  /**
+   * One honest line per purpose. These are not computed and do not touch a verdict:
+   * they say what the pilot should look at more carefully for this kind of flight.
+   */
+  const purposeNotes = {
+    survey: 'Survey lines: hold one altitude and check the wind at the downwind end of the line — the margin shown here is at this point only.',
+    inspection: 'Inspection: the useful leg is usually a hover. A hover needs more margin than cruise, and the abort route matters more than the schedule.',
+    delivery: 'Delivery: the drop point is where §107.39 and the people declaration bite. A prepared landing pad is an easier answer than a crowd.',
+    public_safety: 'Public safety: night rules and the TFR are the two that carry a callout. Re-check both immediately before launch, not the night before.',
+    recreation: 'Recreation: the cheapest margin to protect is the one you add yourself — fly the middle of the window, not its edge.'
+  };
+  const purposeLabels = { survey: 'Survey / mapping', inspection: 'Inspection', delivery: 'Delivery', public_safety: 'Public safety', recreation: 'Recreation' };
+
   /** Weather-derived rules shared by every pack. */
   const shared = [airframeWind, precipitation, temperature];
 
@@ -241,5 +277,5 @@
     return out;
   }
 
-  window.Rules = { packs, evaluateStep, sortFindings, worstFindings, order, SM, M_PER_FT };
+  window.Rules = { packs, evaluateStep, sortFindings, worstFindings, order, SM, M_PER_FT, purposeNotes, purposeLabels };
 })();

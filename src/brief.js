@@ -47,7 +47,7 @@
       for (const st of scan.steps) for (const f of st.findings) if (f.kind === 'READ' && !reads.has(f.id)) reads.set(f.id, f.title);
       if (reads.size) out.push(`Open before flying: ${[...reads.values()].slice(0, 2).join('; ')}.`);
     }
-    out.push(`Wind limit used: ${ctx.windLimit.toFixed(1)} m/s; altitude planned: ${Math.round(ctx.altitude)} m AGL; rule set: ${window.Rules.packs[ctx.packKey].name}.`);
+    out.push(`Wind limit used: ${ctx.windLimit.toFixed(1)} m/s; planned altitude ${Math.round(ctx.altitude)} m AGL (${Math.round(ctx.altitude / window.Rules.M_PER_FT)} ft); rule set: ${window.Rules.packs[ctx.packKey].name}; flight type: ${(window.Rules.purposeLabels[ctx.purpose] || ctx.purpose || '—')}.`);
     return out.join(' ');
   }
 

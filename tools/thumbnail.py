@@ -60,7 +60,7 @@ h1 span { color:#74776f; font-weight:500; font-size:22px; display:block; margin-
       <span><i class="dot" style="background:#ab2a1c"></i>ground — a hard limit</span>
     </div>
     <div class="stats">
-      <div class="stat g"><b>3h 30m</b><span>the first window it can clear, with a 28% gust margin</span></div>
+      <div class="stat g"><b>10h 30m</b><span>one real window it cleared, with a 28% gust margin</span></div>
       <div class="stat a"><b>12</b><span>Part 107 findings, each quoting its clause and its number</span></div>
       <div class="stat r"><b>0</b><span>unverified fields ever counted as a pass</span></div>
     </div>

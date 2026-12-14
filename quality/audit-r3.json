@@ -1,0 +1,131 @@
+{
+  "tokens": {
+    "--ink": "#141a1f",
+    "--ink-2": "#3d464e",
+    "--muted": "#6b6e65",
+    "--paper": "#fbfaf7",
+    "--paper-2": "#f4f2ec",
+    "--card": "#ffffff",
+    "--fly": "#0f7a5a",
+    "--watch": "#8d5406",
+    "--ground": "#ab2a1c",
+    "--read": "#4a5568",
+    "--read-soft": "#eef0f4",
+    "--fly-soft": "#e3f2ec",
+    "--watch-soft": "#fbf0dc",
+    "--ground-soft": "#fbe7e3"
+  },
+  "contrast": {
+    "body ink on paper": {
+      "ratio": 16.8,
+      "min": 4.5,
+      "pass": true
+    },
+    "secondary ink on card": {
+      "ratio": 9.61,
+      "min": 4.5,
+      "pass": true
+    },
+    "muted on card": {
+      "ratio": 5.19,
+      "min": 4.5,
+      "pass": true
+    },
+    "muted on paper-2": {
+      "ratio": 4.64,
+      "min": 4.5,
+      "pass": true
+    },
+    "fly on card": {
+      "ratio": 5.31,
+      "min": 4.5,
+      "pass": true
+    },
+    "watch on card": {
+      "ratio": 6.17,
+      "min": 4.5,
+      "pass": true
+    },
+    "ground on card": {
+      "ratio": 6.82,
+      "min": 4.5,
+      "pass": true
+    },
+    "read on read-soft": {
+      "ratio": 6.6,
+      "min": 4.5,
+      "pass": true
+    }
+  },
+  "a11y": {
+    "segs": 193,
+    "segFocusable": 1,
+    "segAriaLabels": 193,
+    "segPatterned": 193,
+    "bandRole": "group",
+    "sheetRole": "dialog",
+    "sheetModal": "true",
+    "liveRegions": [
+      "live"
+    ],
+    "focusVisibleRule": true,
+    "skipLink": true,
+    "headingOrder": [
+      "H1",
+      "H2",
+      "H2",
+      "H3",
+      "H2",
+      "H2",
+      "H2",
+      "H3",
+      "H2"
+    ]
+  },
+  "keyboard": {
+    "reachedBand": true,
+    "arrowMoved": true
+  },
+  "sheet": {
+    "opens": true,
+    "escapeCloses": true,
+    "focusMoves": true
+  },
+  "print": {
+    "missionVisible": false,
+    "verbVisible": true
+  },
+  "timing": {
+    "first_verdict_ms": 414,
+    "rescan_ms": 5.5,
+    "domContentLoaded_ms": 195
+  },
+  "layout": {
+    "360": {
+      "docScroll": 360,
+      "docClient": 360,
+      "overflowing": []
+    },
+    "390": {
+      "docScroll": 390,
+      "docClient": 390,
+      "overflowing": []
+    },
+    "768": {
+      "docScroll": 768,
+      "docClient": 768,
+      "overflowing": []
+    },
+    "1024": {
+      "docScroll": 1024,
+      "docClient": 1024,
+      "overflowing": []
+    },
+    "1440": {
+      "docScroll": 1440,
+      "docClient": 1440,
+      "overflowing": []
+    }
+  },
+  "pageErrors": []
+}
